@@ -1,17 +1,14 @@
-import { Bolt, Calendar, Activity, AlertTriangle, Zap } from "lucide-react"
-import { Tooltip, ResponsiveContainer, AreaChart, Area } from "recharts"
-
-const data = [
-    { name: '00:00', usage: 3 },
-    { name: '04:00', usage: 2 },
-    { name: '08:00', usage: 5 },
-    { name: '12:00', usage: 3.1 },
-    { name: '16:00', usage: 4 },
-    { name: '20:00', usage: 3 },
-    { name: '23:59', usage: 4 },
-]
+import { Bolt, Activity, AlertTriangle, Zap } from "lucide-react"
+import { Tooltip, ResponsiveContainer, AreaChart, Area, XAxis, YAxis } from "recharts"
+import { useElectricityData } from "../hooks/use-electricity-data"
+import { useElectricityStore } from "../lib/electricity-store"
 
 export default function HomePage() {
+    useElectricityData() // Start polling
+    const { currentUsage, history } = useElectricityStore()
+
+    const displayUsage = currentUsage ? `${currentUsage.usage} ${currentUsage.unit}` : "---"
+
     return (
         <div className="flex flex-col gap-8">
             <div>
@@ -20,28 +17,38 @@ export default function HomePage() {
             </div>
 
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                <StatCard title="Today's Usage" value="245 kWh" icon={Bolt} color="text-blue-500" bgColor="bg-blue-500/10" />
-                <StatCard title="Est. Monthly" value="7,240 kWh" icon={Calendar} color="text-orange-500" bgColor="bg-orange-500/10" />
+                <StatCard title="Current Usage" value={displayUsage} icon={Zap} color="text-yellow-500" bgColor="bg-yellow-500/10" />
+                <StatCard title="Today's Est." value="245 kWh" icon={Bolt} color="text-blue-500" bgColor="bg-blue-500/10" />
                 <StatCard title="Active Devices" value="128" icon={Activity} color="text-green-500" bgColor="bg-green-500/10" />
-                <StatCard title="Alerts" value="2" icon={AlertTriangle} color="text-red-500" bgColor="bg-red-500/10" />
+                <StatCard title="Alerts" value="0" icon={AlertTriangle} color="text-red-500" bgColor="bg-red-500/10" />
             </div>
 
             <div className="grid gap-4">
                 <div className="p-6 rounded-3xl bg-card border shadow-sm">
-                    <h2 className="text-xl font-bold mb-6">Usage Overview</h2>
+                    <h2 className="text-xl font-bold mb-6">Real-time Usage (Watts)</h2>
                     <div className="h-[300px] w-full">
                         <ResponsiveContainer width="100%" height="100%">
-                            <AreaChart data={data}>
+                            <AreaChart data={history}>
                                 <defs>
                                     <linearGradient id="colorUsage" x1="0" y1="0" x2="0" y2="1">
                                         <stop offset="5%" stopColor="#2563EB" stopOpacity={0.1} />
                                         <stop offset="95%" stopColor="#2563EB" stopOpacity={0} />
                                     </linearGradient>
                                 </defs>
+                                <XAxis dataKey="name" hide />
+                                <YAxis hide />
                                 <Tooltip
                                     contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
                                 />
-                                <Area type="monotone" dataKey="usage" stroke="#2563EB" strokeWidth={3} fillOpacity={1} fill="url(#colorUsage)" />
+                                <Area 
+                                    animationDuration={300}
+                                    type="monotone" 
+                                    dataKey="usage" 
+                                    stroke="#2563EB" 
+                                    strokeWidth={3} 
+                                    fillOpacity={1} 
+                                    fill="url(#colorUsage)" 
+                                />
                             </AreaChart>
                         </ResponsiveContainer>
                     </div>
@@ -49,11 +56,15 @@ export default function HomePage() {
             </div>
 
             <div className="space-y-4">
-                <h2 className="text-xl font-bold">Recent Activity</h2>
+                <h2 className="text-xl font-bold">System Status</h2>
                 <div className="grid gap-4">
-                    <ActivityItem title="Main Hall AC turned off" time="2 mins ago" icon={Zap} color="text-blue-500" />
-                    <ActivityItem title="Unusual surge in Cluster B" time="15 mins ago" icon={Activity} color="text-orange-500" />
-                    <ActivityItem title="Library lighting optimized" time="1 hour ago" icon={Bolt} color="text-green-500" />
+                    <ActivityItem 
+                        title={currentUsage ? "ESP32 Connected" : "Connecting to ESP32..."} 
+                        time={currentUsage ? "Online" : "Waiting for data..."} 
+                        icon={Activity} 
+                        color={currentUsage ? "text-green-500" : "text-orange-500"} 
+                    />
+                    <ActivityItem title="Main Hall AC monitored" time="Active" icon={Zap} color="text-blue-500" />
                 </div>
             </div>
         </div>
