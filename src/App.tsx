@@ -6,6 +6,9 @@ import HomePage from "@/pages/home-page"
 import DetailsPage from "@/pages/details-page"
 import SettingsPage from "@/pages/settings-page"
 
+import { AIFloatingButton } from "@/components/ai-floating-button"
+import { AIChatPanel } from "@/components/ai-chat-panel"
+
 function Layout({ children }: { children: React.ReactNode }) {
   return (
     <SidebarProvider>
@@ -17,8 +20,10 @@ function Layout({ children }: { children: React.ReactNode }) {
             <span>EduTech Energy</span>
           </div>
         </header>
-        <main className="flex-1 p-6 md:p-10 bg-background/50">
+        <main className="flex-1 p-6 md:p-10 bg-background/50 relative">
           {children}
+          <AIFloatingButton />
+          <AIChatPanel />
         </main>
       </SidebarInset>
     </SidebarProvider>

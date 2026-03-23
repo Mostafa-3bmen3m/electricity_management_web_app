@@ -5,7 +5,8 @@ import { useElectricityStore } from "../lib/electricity-store"
 
 export default function HomePage() {
     useElectricityData() // Start polling
-    const { currentUsage, history } = useElectricityStore()
+    const currentUsage = useElectricityStore((state) => state.currentUsage)
+    const history = useElectricityStore((state) => state.history)
 
     const displayUsage = currentUsage ? `${currentUsage.usage} ${currentUsage.unit}` : "---"
 
@@ -27,7 +28,7 @@ export default function HomePage() {
                 <div className="p-6 rounded-3xl bg-card border shadow-sm">
                     <h2 className="text-xl font-bold mb-6">Real-time Usage (Watts)</h2>
                     <div className="h-[300px] w-full">
-                        <ResponsiveContainer width="100%" height="100%">
+                        <ResponsiveContainer width="100%" height="100%" debounce={100}>
                             <AreaChart data={history}>
                                 <defs>
                                     <linearGradient id="colorUsage" x1="0" y1="0" x2="0" y2="1">

@@ -18,7 +18,15 @@ export const useElectricityStore = create<ElectricityStore>((set) => ({
   history: [],
   setUsage: (data) => set({ currentUsage: data }),
   addHistoryPoint: (name, usage) => 
-    set((state) => ({
-      history: [...state.history.slice(-19), { name, usage }] // Keep last 20 points
-    })),
+    set((state) => {
+      // Avoid duplicate names if polling happens fast
+      if (state.history.length > 0 && state.history[state.history.length - 1].name === name) {
+        const newHistory = [...state.history]
+        newHistory[newHistory.length - 1] = { name, usage }
+        return { history: newHistory }
+      }
+      return {
+        history: [...state.history.slice(-19), { name, usage }]
+      }
+    }),
 }))

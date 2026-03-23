@@ -5,7 +5,8 @@ import { useElectricityStore } from '../lib/electricity-store'
 const FIREBASE_URL = import.meta.env.VITE_FIREBASE_URL
 
 export const useElectricityData = () => {
-  const { setUsage, addHistoryPoint } = useElectricityStore()
+  const setUsage = useElectricityStore((state) => state.setUsage)
+  const addHistoryPoint = useElectricityStore((state) => state.addHistoryPoint)
 
   useEffect(() => {
     const fetchData = async () => {

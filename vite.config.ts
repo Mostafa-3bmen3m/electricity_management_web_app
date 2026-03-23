@@ -18,4 +18,13 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  server: {
+    proxy: {
+      "/ai-api": {
+        target: "https://ai.hackclub.com",
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/ai-api/, ""),
+      },
+    },
+  },
 });

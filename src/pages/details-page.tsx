@@ -17,7 +17,12 @@ const pieData = [
     { name: 'Other', value: 15, color: '#EF4444' },
 ]
 
+import { useElectricityStore } from "../lib/electricity-store"
+
 export default function DetailsPage() {
+    const history = useElectricityStore((state) => state.history)
+    
+    const chartData = history.length > 0 ? history.slice(-7) : barData
     return (
         <div className="flex flex-col gap-8">
             <div>
@@ -40,8 +45,8 @@ export default function DetailsPage() {
                 <div className="p-6 rounded-3xl bg-card border shadow-sm flex flex-col gap-6">
                     <h2 className="text-xl font-bold">Hourly Consumption (kW)</h2>
                     <div className="h-[250px] w-full">
-                        <ResponsiveContainer width="100%" height="100%">
-                            <BarChart data={barData}>
+                        <ResponsiveContainer width="100%" height="100%" debounce={100}>
+                            <BarChart data={chartData}>
                                 <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#94A3B8' }} />
                                 <YAxis hide />
                                 <Tooltip
